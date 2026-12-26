@@ -22,8 +22,7 @@ Node.js 22.20+, JavaScript ES modules, Express 5, SQLite through built-in `node:
 `prestart` and `pretest` run `npm install --no-audit --no-fund`, so each works from a fresh clone. `PORT` defaults to 8080. `DB_PATH` defaults to `data/app.db` inside the app folder, whatever the working directory. Create the folder if missing. `.nvmrc` in the repo root pins the Node version; run `nvm use` first.
 
 ## Startup
-- `HOST` defaults to `127.0.0.1`. Listening on every interface must be a choice made through `HOST`, never the default.
-- Check settings before listening. `PORT` must be a whole number from 1 to 65535; otherwise print one clear line and exit with code 1. Node treats `listen('abc')` as a socket file, not an error.
+- Check settings before listening. `PORT` must be a whole number from 1 to 65535; otherwise print one clear line and exit with code 1.
 - The README lists every setting with its default, and one working example request.
 
 ## API
@@ -49,7 +48,6 @@ Node.js 22.20+, JavaScript ES modules, Express 5, SQLite through built-in `node:
 - No secrets in code, tests or fixtures: read them from the environment and list the names in `.env.example`.
 - Never build shell commands, file paths, regular expressions or code from user input.
 - Disable the `x-powered-by` header.
-- An API without login must not accept writes from other websites. Reject POST, PUT, PATCH and DELETE when an `Origin` header is present and is neither the app's own origin nor one the ticket allows: 403 `{"error": "Origin not allowed"}`. Requests without `Origin`, such as curl, pass. This matters most when any `Content-Type` is accepted, because browsers then send the request without asking first.
 - If the ticket defines access rules, enforce them on the server for every route that reaches the data.
 - A ticket's stated behaviour wins over these defaults. If it would open a security hole, raise it instead of building it.
 
