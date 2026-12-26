@@ -25,7 +25,9 @@ Optional settings are listed in `.env.example`.
 - Install and test: `npm test --prefix projects/todo-api`
 
 ## Claude models
-- Claude Opus 5.6 (workspace setup). Agents use the model of the session that runs them.
+- Claude Opus 5.6 (workspace setup). Agents run on Sonnet at medium effort by default.
+- `/build-ticket` picks models by ticket size: Haiku builds and tests small tickets, Sonnet does normal ones, and Opus builds and reviews large ones or takes over after two failed rounds. The table is in `.claude/skills/build-ticket/SKILL.md`.
+- The coordinator uses your session's model. Run `/model sonnet` before `/build-ticket` to save more.
 
 ## Skills
 | Skill | Source |

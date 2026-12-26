@@ -17,6 +17,15 @@ test('before approval: only reading and spec files', () => {
   for (const a of ['developer', 'tester', 'reviewer', 'general-purpose']) assert.equal(use('Agent', { subagent_type: a }, base), 'deny');
 });
 
+test('harmless commands do not ask, and look-alikes still do', () => {
+  for (const c of ['git branch --no-merged develop', 'git ls-tree -r --name-only KAN-4 -- projects', 'git stash list; git worktree list', 'wc -w openspec/changes/kan-4-x/{proposal,design}.md',
+    'for f in a b; do cat $f; done', '{ git status; ls; }']) assert.equal(bash(c, base), 'allow', c);
+  for (const c of ['git branch --no-merged develop -D x', 'git branch -D KAN-4', 'git stash', 'git stash drop', 'git worktree add x', 'find . {-delete,}', 'sed {-i,s/a/b/} f', '{rm,-rf,projects}', '{ rm -rf projects; }',
+    'f() { rm -rf projects; }', 'for f in a; do rm $f; done', 'for f in $(rm x); do ls; done']) assert.equal(bash(c, base), 'ask', c);
+  assert.equal(bash('mkdir -p projects/a/{src/{routes,services},test}', ok), 'allow');
+  for (const c of ['git {push,origin}', 'openspec {archive,x}', 'npm {publish,x}', 'pkill node']) assert.equal(bash(c, all), 'ask', c);
+});
+
 test('after approval: build commands run, saving still needs its own approval', () => {
   for (const c of ['npm test --prefix projects/todo-api', 'git switch -c KAN-4', 'PORT=9 node src/server.js > /tmp/o.log 2>&1 &\nsleep 1; curl -s http://localhost:9/todos; kill $!']) assert.equal(bash(c, ok), 'allow', c);
   for (const c of ['git commit -m x', 'ls; git -C . commit -m x', 'openspec archive kan-4-x --yes', 'git push', 'echo $(git push)', 'timeout 5 git push', 'git reset --hard', 'npm publish']) assert.equal(bash(c, ok), 'deny', c);

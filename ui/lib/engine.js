@@ -351,7 +351,7 @@ export class Engine extends EventEmitter {
       if (verdict.deny) return out('deny', verdict.deny);
       if (i.tool_name === 'mcp__jira__addCommentToJiraIssue') live.pendingComment = i.tool_use_id;
       if (NAME[i.tool_input?.subagent_type]) {
-        const { model: _, ...updatedInput } = i.tool_input, chosen = this.models.chosen[i.tool_input.subagent_type];
+        const updatedInput = i.tool_input, chosen = this.models.chosen[i.tool_input.subagent_type];
         return out('allow', 'Allowed by the workflow rules', { updatedInput: chosen ? { ...updatedInput, model: chosen } : updatedInput });
       }
       return verdict === 'allow' ? out('allow', 'Allowed by the workflow rules') : {};

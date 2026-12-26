@@ -14,7 +14,7 @@ argument-hint: [app folder or test file]
    - **Environment**: wrong runtime, failed install, port in use, missing variable, network or permission.
 
    Rerun a failing test once on its own when the cause is unclear. If the result changes, report it as flaky, not as passed.
-5. **Clean up** any process or temporary file you started.
+5. **Stop** any process you started. Files in `/tmp` can stay.
 
 Output:
 

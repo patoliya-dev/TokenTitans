@@ -4,11 +4,12 @@ import path from 'node:path';
 
 const READ_ONLY = new Set(['ls', 'cat', 'head', 'tail', 'grep', 'rg', 'wc', 'sort', 'uniq', 'cut', 'tr', 'diff', 'pwd', 'echo', 'printf',
   'true', 'false', 'test', '[', '[[', 'cd', 'which', 'date', 'basename', 'dirname', 'realpath', 'stat', 'file', 'sleep', 'jq', 'find', 'sed', 'awk',
-  'read', 'export', 'set', 'wait', 'exit', 'lsof', 'ss', 'command', 'type']);
+  'read', 'export', 'set', 'wait', 'exit', 'lsof', 'ss', 'command', 'type', 'for', 'seq', 'break', 'continue', 'return', 'unset', 'pgrep']);
 const BUILD = new Set(['node', 'npm', 'mkdir', 'mktemp', 'touch', 'trap']);
-const GIT_READ = new Set(['status', 'diff', 'log', 'show', 'rev-parse', 'ls-files', 'blame', 'grep', '--version', 'check-ignore']);
+const BRACES_OK = new Set(['ls', 'cat', 'head', 'tail', 'wc', 'grep', 'diff', 'echo', 'mkdir', 'touch']); // no argument of these can do harm
+const GIT_READ = new Set(['ls-tree', 'status', 'diff', 'log', 'show', 'rev-parse', 'ls-files', 'blame', 'grep', '--version', 'check-ignore']);
 const GIT_NEVER = new Set(['push', 'merge', 'rebase', 'clean', 'reset']);
-const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', 'time', 'fi', 'done']);
+const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', 'time', 'fi', 'done', '{', '}']);
 const JIRA_READ = /^mcp__jira__(get|search|fetch|lookup|atlassianUserInfo)/;
 
 const inside = (root, file) => { const r = path.relative(root, file); return r !== '..' && !r.startsWith('../') && !path.isAbsolute(r); };
@@ -21,7 +22,7 @@ export function segments(command) {
     .replace(/'[^']*'/g, m => (/^'[\w./:=@-]*'$/.test(m) ? m.slice(1, -1) : 'QUOTED'))
     .replace(/"((?:[^"\\]|\\.)*)"/g, (_, s) => (/\$\(|`/.test(s) ? s : /^[\w./:=@$-]*$/.test(s) ? s : 'QUOTED'))
     .replace(/\d?>&\d|&>/g, m => (m === '&>' ? '>' : ''))
-    .split(/\$\(|[`;\n|&(){}]+/)
+    .split(/\$\(|[`;\n|&()]+/)
     .map(s => s.trim().split(/\s+/).filter(Boolean))
     .map(words => {
       while (words.length && (KEYWORDS.has(words[0]) || /^\w+=/.test(words[0]))) words.shift();
@@ -41,6 +42,8 @@ function checkSegment(words, ctx) {
     if (target === '/dev/null') continue;
     if (!ctx.approved || !(target.startsWith('/tmp/') || target.startsWith('$'))) return 'ask';
   }
+  // Brace expansion can hide an option, as in `find . {-delete,}`.
+  if (words.some(w => w !== '{}' && /(^|[^$])\{/.test(w)) && !BRACES_OK.has(program)) return 'ask';
   if (program === 'git') {
     const rest = [...args];
     while (rest[0] === '-C' || rest[0] === '-c') rest.splice(0, 2);
@@ -53,6 +56,8 @@ function checkSegment(words, ctx) {
       return 'allow';
     }
     if (GIT_READ.has(sub)) return 'allow';
+    if (['stash', 'worktree'].includes(sub)) return rest.length === 2 && rest[1] === 'list' ? 'allow' : 'ask';
+    if (sub === 'branch' && ['--merged', '--no-merged'].includes(rest[1])) return rest.slice(2).every(a => /^[\w./]/.test(a)) ? 'allow' : 'ask';
     if (sub === 'branch') return rest.slice(1).every(a => ['--show-current', '--list', '-a', '-v'].includes(a) || a === ctx.key) && rest.length > 1 && rest[1].startsWith('-') ? 'allow' : 'ask';
     if (['switch', 'checkout', 'add'].includes(sub)) {
       if (!ctx.approved) return { deny: 'The user has not approved the spec yet.' };

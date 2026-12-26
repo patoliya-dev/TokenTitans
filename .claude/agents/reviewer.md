@@ -2,6 +2,8 @@
 name: reviewer
 description: Independent read-only review of a tested change for spec match, correctness, security, performance and maintainability. Use after the tester returns PASSED and before commit.
 tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: medium
 skills:
   - coding-standards
 ---

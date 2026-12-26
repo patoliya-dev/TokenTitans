@@ -37,7 +37,7 @@ const modelName = id => state.models.list.find(m => m.id === id || m.value === i
 const FALLBACK = ['opus', 'sonnet', 'haiku', 'fable'].map(value => ({ value, name: value[0].toUpperCase() + value.slice(1) }));
 function modelsForm() {
   const { chosen, list, fallback } = state.models, choices = list.length ? list : FALLBACK;
-  const first = r => r === 'coordinator' ? `Default${fallback ? ` (${modelName(fallback)})` : ''}` : 'Same as coordinator';
+  const first = r => r === 'coordinator' ? `Default${fallback ? ` (${modelName(fallback)})` : ''}` : 'Automatic (by ticket size)';
   return `<section class="models"><h2>Models</h2><p class="why">A change applies to the next agent that starts. An agent that is already working keeps its model.</p><div class="model-row">${Object.entries(ROLES).map(([r, name]) =>
     `<label>${name}<select data-role="${r}"><option value="">${esc(first(r))}</option>${choices.map(m => `<option value="${esc(m.value)}" ${[m.value, m.id].includes(chosen[r]) ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`).join('')}</div></section>`;
 }

@@ -3,6 +3,8 @@ name: analyst
 description: Analyses a Jira ticket or manually supplied requirement against the existing code and writes an OpenSpec change (proposal, delta specs, design, tasks) for the Developer Agent. Use before implementation starts, or to revise an analysis once questions are answered. Never writes application code.
 # Read-only Jira tools, listed one by one: `mcp__jira__*` loads every Jira and Confluence tool on each run. `jira` is the server name in .mcp.json.
 tools: Read, Grep, Glob, Write, Edit, Bash, mcp__jira__getAccessibleAtlassianResources, mcp__jira__getJiraIssue, mcp__jira__searchJiraIssuesUsingJql
+model: sonnet
+effort: medium
 skills:
   - coding-standards
 hooks:
@@ -87,7 +89,7 @@ Decide the content in this order, then write all the files in one step. Referenc
    - Every acceptance criterion maps to at least one scenario that names it, e.g. `(AC1)`; number the criteria yourself if the ticket does not. Copy exact messages, status codes and field names verbatim. Cover the edge cases that matter, including invalid input and, where the change has them, access rules.
    - If no behaviour changes, do not invent a requirement: write no specs and set `skip_specs: true` in the change's `.openspec.yaml`.
 3. **`design.md`**: `## Context` (current architecture, affected components with file paths), `## Goals / Non-Goals`, `## Decisions` (approach with rationale and alternatives, data and API changes, and how untrusted input or sensitive data is protected), `## Risks / Trade-offs`, `## Migration Plan` if needed, `## Assumptions`, `## Open Questions` (deferrable ones only).
-4. **`tasks.md`**: numbered `##` groups in dependency order, with items as `- [ ] 1.1 <action, file or area> and verify <test or check>`. Put tests in the group whose work they cover. Leave every box unchecked.
+4. **`tasks.md`**: numbered `##` groups in dependency order, with items as `- [ ] 1.1 <action, file or area> and verify <test or check>`. Put tests in the group whose work they cover. Do not add a task for a fresh-copy check; the tester does it. Leave every box unchecked.
 
 ### 6. Validate
 Run `openspec validate <name> --type change --strict --no-interactive`. Fix errors in your own files and rerun, at most three runs in total. Report the command and its actual outcome. If validation could not run, say why; never describe unvalidated documents as valid.
@@ -101,6 +103,12 @@ Use exactly one:
 - `NEEDS_CLARIFICATION`: important information is missing.
 - `BLOCKED`: conflicting requirements or a dependency prevents reliable analysis.
 - `ANALYSIS_FAILED`: the analysis failed, or validation failed or could not run. Keep the drafts and state the cause and the fix.
+
+## Size
+The caller picks each agent's model from this. When in doubt, choose the larger one.
+- `SMALL`: at most 4 tasks in one existing app, with no schema change, new endpoint or access rule.
+- `LARGE`: migrates existing data, adds or changes login or access rules, or changes more than one app.
+- `NORMAL`: everything else.
 
 ## Final report
 
@@ -117,6 +125,7 @@ Confirmed requirements: <one line each>
 Acceptance criteria: <AC1: criterion -> scenario>
 Assumptions / Recommendations: <labelled>
 Design and tasks: <approach in 1-3 sentences; number of tasks>
+Size: <SMALL | NORMAL | LARGE - reason in a few words>
 Relevant files: <path - why it matters>
 Risks: <risk -> mitigation>
 Next step: <human approval before the Developer Agent starts, or what is needed to continue>

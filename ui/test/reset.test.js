@@ -66,7 +66,7 @@ test('the chosen models are used for the coordinator and each agent', async t =>
   assert.equal(new Engine({ root, dataDir }).models.chosen.analyst, 'haiku', 'the choice survives a restart');
   engine.start('KAN-1');
   for (let i = 0; i < 300 && engine.runs['KAN-1'].state === 'running'; i++) await new Promise(r => setTimeout(r, 10));
-  assert.deepEqual(seen, ['sonnet', 'haiku', 'haiku', undefined]);
+  assert.deepEqual(seen, ['sonnet', 'haiku', 'haiku', 'opus'], 'without a choice on the page, the model picked by ticket size is kept');
 });
 
 test('tickets: one load at a time, and a changed Jira site is found again', async t => {
