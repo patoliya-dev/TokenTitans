@@ -7,7 +7,7 @@ export function todoRoutes(todos, subtasks) {
     res.status(201).json(todos.create(req.body));
   });
   router.get('/', (req, res) => {
-    res.json(todos.list());
+    res.json(todos.list(req.query));
   });
   router.get('/:id', (req, res) => {
     res.json(todos.findTodo(req.params.id));

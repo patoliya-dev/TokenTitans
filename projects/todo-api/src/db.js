@@ -35,6 +35,7 @@ export function openDatabase(path) {
   mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path, { timeout: 5000 });
   db.exec('PRAGMA foreign_keys = ON');
+  db.function('contains_text', { deterministic: true }, containsText);
   migrate(db);
   return db;
 }
@@ -54,6 +55,14 @@ export function transaction(db, work) {
 // node:sqlite cuts TEXT off at a NUL character, so repositories read user text as a blob.
 export function text(blob) {
   return blob === null ? null : Buffer.from(blob).toString();
+}
+
+// SQLite's LIKE and lower() fold only ASCII letters.
+// Final sigma is folded too: lowercasing picks it by position, so a partial word would not match.
+const fold = (blob) => text(blob).toLowerCase().replaceAll('ς', 'σ');
+
+function containsText(haystack, needle) {
+  return Number(haystack !== null && fold(haystack).includes(fold(needle)));
 }
 
 function migrate(db) {

@@ -30,7 +30,7 @@ curl -i -X POST http://localhost:8080/todos \
 | `GET /categories` | | 200 |
 | `DELETE /categories/{id}` | | 204 |
 | `POST /todos` | `title`, `description`, `status`, `priority`, `dueDate`, `categoryId` | 201 |
-| `GET /todos` | | 200 |
+| `GET /todos` | none; see [Listing todos](#listing-todos) | 200 |
 | `GET /todos/{id}` | | 200 |
 | `PATCH /todos/{id}` | any of the todo fields | 200 |
 | `DELETE /todos/{id}` | | 204 |
@@ -39,3 +39,22 @@ curl -i -X POST http://localhost:8080/todos \
 | `DELETE /todos/{id}/subtasks/{subtaskId}` | | 204 |
 
 Errors are `{"error": "<message>"}`.
+
+## Listing todos
+`GET /todos` returns `{"data": [...], "total": n, "page": n, "limit": n}`: one page of todos with their subtasks, and the number of matches across all pages. All query parameters are optional, and a todo must match every filter sent.
+
+| Parameter | Default | Values |
+|---|---|---|
+| `status` | all | `TODO`, `IN_PROGRESS`, `DONE`, in any case |
+| `priority` | all | `LOW`, `MEDIUM`, `HIGH`, in any case |
+| `categoryId` | all | a category id; an unknown one matches nothing |
+| `search` | none | text in the title or description, in any case, taken literally |
+| `overdue` | `false` | `true` keeps unfinished todos due before today (UTC); `false` |
+| `sort` | `createdAt` | `createdAt`, `dueDate` (todos without one come last), `priority` |
+| `order` | `asc` | `asc`, `desc` |
+| `page` | `1` | a whole number from 1 |
+| `limit` | `20` | a whole number from 1 to 100 |
+
+```bash
+curl -i 'http://localhost:8080/todos?status=TODO&priority=HIGH&sort=dueDate&page=1&limit=10'
+```

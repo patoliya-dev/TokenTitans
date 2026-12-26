@@ -67,7 +67,7 @@ test('AC1: sent fields are stored and app-set or unknown fields ignored', async 
 
 test('AC1: the list is in creation order with its total', async (t) => {
   const { request } = await startApp(t);
-  assert.deepEqual((await request('GET', '/todos')).body, { data: [], total: 0 });
+  assert.deepEqual((await request('GET', '/todos')).body, { data: [], total: 0, page: 1, limit: 20 });
   for (const title of ['one', 'two', 'three']) await request('POST', '/todos', { title });
   const first = (await request('GET', '/todos')).body.data[0];
   await request('PATCH', `/todos/${first.id}`, { priority: 'HIGH' });
