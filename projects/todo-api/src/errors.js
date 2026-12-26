@@ -15,6 +15,11 @@ export const messages = {
   invalidStatus: 'Invalid status. Allowed values: TODO, IN_PROGRESS, DONE',
   invalidPriority: 'Invalid priority. Allowed values: LOW, MEDIUM, HIGH',
   invalidDueDate: 'Invalid due date. Use YYYY-MM-DD',
+  invalidOverdue: 'Invalid overdue. Allowed values: true, false',
+  invalidSort: 'Invalid sort. Allowed values: createdAt, dueDate, priority',
+  invalidOrder: 'Invalid order. Allowed values: asc, desc',
+  invalidPage: 'Invalid page. Use a number from 1',
+  invalidLimit: 'Invalid limit. Use a number from 1 to 100',
   subtasksOpen: 'Complete all subtasks first',
   todoDone: 'Todo is already done',
 };

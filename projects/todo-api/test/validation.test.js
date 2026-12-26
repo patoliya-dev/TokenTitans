@@ -32,7 +32,7 @@ for (const [field, values, message] of INVALID) {
       assertError(await request('POST', '/todos', body), 400, message);
       assertError(await request('PATCH', `/todos/${todo.id}`, { [field]: value }), 400, message);
     }
-    assert.deepEqual((await request('GET', '/todos')).body, { data: [todo], total: 1 });
+    assert.deepEqual((await request('GET', '/todos')).body, { data: [todo], total: 1, page: 1, limit: 20 });
   });
 }
 

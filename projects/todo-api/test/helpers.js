@@ -12,9 +12,9 @@ export function tempDir(t) {
   return dir;
 }
 
-export async function listen(dbPath) {
+export async function listen(dbPath, options) {
   const db = openDatabase(dbPath);
-  const server = createApp(db).listen(0);
+  const server = createApp(db, options).listen(0);
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
 
@@ -43,8 +43,8 @@ export async function listen(dbPath) {
   return { request, close };
 }
 
-export async function startApp(t) {
-  const app = await listen(join(tempDir(t), 'app.db'));
+export async function startApp(t, options) {
+  const app = await listen(join(tempDir(t), 'app.db'), options);
   t.after(app.close);
   return app;
 }

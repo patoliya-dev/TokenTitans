@@ -12,7 +12,7 @@ const DEFAULTS = {
   categoryId: null,
 };
 
-export function todoService({ todos, subtasks, categories }) {
+export function todoService({ todos, subtasks, categories, now }) {
   const readFields = (body, names) =>
     Object.fromEntries(
       names.map((name) => [name, validate[name](body[name], categories.exists)]),
@@ -32,10 +32,13 @@ export function todoService({ todos, subtasks, categories }) {
       const fields = { ...DEFAULTS, ...readFields(body, names) };
       return findTodo(String(todos.insert(fields, new Date().toISOString())));
     },
-    list() {
+    list(query) {
+      const { overdue, ...options } = validate.listQuery(query);
+      const overdueBefore = overdue ? now().toISOString().slice(0, 10) : undefined;
+      const { rows, total } = todos.list({ ...options, overdueBefore });
       const byTodo = subtasks.listByTodo();
-      const data = todos.list().map((todo) => ({ ...todo, subtasks: byTodo.get(todo.id) ?? [] }));
-      return { data, total: data.length };
+      const data = rows.map((todo) => ({ ...todo, subtasks: byTodo.get(todo.id) ?? [] }));
+      return { data, total, page: options.page, limit: options.limit };
     },
     update(rawId, body) {
       const todo = findTodo(rawId);

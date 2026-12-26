@@ -9,11 +9,11 @@ import { categoryService } from './services/categories.js';
 import { subtaskService } from './services/subtasks.js';
 import { todoService } from './services/todos.js';
 
-export function createApp(db) {
+export function createApp(db, { now = () => new Date() } = {}) {
   const categories = categoryRepository(db);
   const todos = todoRepository(db);
   const subtasks = subtaskRepository(db);
-  const todoActions = todoService({ todos, subtasks, categories });
+  const todoActions = todoService({ todos, subtasks, categories, now });
 
   const app = express();
   app.disable('x-powered-by');

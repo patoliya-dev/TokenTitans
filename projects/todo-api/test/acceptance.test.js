@@ -124,5 +124,5 @@ test('AC6: data survives stopping and starting the server process', async (t) =>
   await once(first, 'exit');
 
   await startProcess(t, env);
-  assert.deepEqual(await (await fetch(url)).json(), { data: [todo], total: 1 });
+  assert.deepEqual(await (await fetch(url)).json(), { data: [todo], total: 1, page: 1, limit: 20 });
 });
