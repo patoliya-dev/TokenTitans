@@ -36,6 +36,16 @@ Node.js 22.20+, JavaScript ES modules, Express 5, SQLite through built-in `node:
 - Change the schema only by adding a numbered migration tracked with `PRAGMA user_version`. Never edit an old migration; existing data must survive.
 - Give every list a deterministic order, with creation order as the tie-breaker.
 
+## Security
+- Treat body, query, path and header values as untrusted. Copy only the known fields from a body; never pass or spread the whole object into a query or record.
+- Malformed JSON returns the invalid-body 400. Keep a body size limit, and return a JSON error when it is exceeded.
+- Never return or log secrets, tokens or passwords. Never return stack traces, SQL or file paths.
+- No secrets in code, tests or fixtures: read them from the environment and list the names in `.env.example`.
+- Never build shell commands, file paths, regular expressions or code from user input.
+- Disable the `x-powered-by` header.
+- If the ticket defines access rules, enforce them on the server for every route that reaches the data.
+- A ticket's stated behaviour wins over these defaults. If it would open a security hole, raise it instead of building it.
+
 ## Tests
 - Each test file starts the app on port 0 with its own temporary database, and closes and deletes both afterwards.
 - Test through HTTP. Tests must not depend on each other, the real clock's date or the network.

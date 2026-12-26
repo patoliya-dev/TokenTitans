@@ -56,7 +56,7 @@ Show the summary, criteria, assumptions, risks, validation result and links to t
    - **BLOCKED**: show the cause and stop. Do not send environment problems to `developer` as defects.
 2. Run `reviewer`.
    - **APPROVED**: go to step 5.
-   - **CHANGES_REQUESTED**: send the `CRITICAL` and `HIGH` defects to `developer`, then repeat from 1.
+   - **CHANGES_REQUESTED**: send the `CRITICAL` and `HIGH` defects to `developer`, then repeat from 1. Tell `tester` and `reviewer` it is a repeat, with the defect IDs and the files the fix changed.
    - **BLOCKED**: supply what is missing if you have it. Otherwise show the cause and stop.
 3. Every FAILED or CHANGES_REQUESTED counts as one round. After 3 rounds, stop without committing and report what is still failing.
 
