@@ -13,7 +13,8 @@ Input: the change name. Read `openspec/changes/<change-name>/specs/`, plus the a
    - input: missing, null, blank, wrong type, malformed
    - state: not found, duplicate, wrong status, empty list, ordering ties
    - contract: exact status code, message and field names
-   - security, where input is accepted: quotes and SQL text stored as plain data, `%` and `_` in searches, malformed or oversized body, unknown extra fields, no internals in error messages, access rules if any
+   - security, where input is accepted: quotes and SQL text stored as plain data, `%` and `_` in searches, malformed or oversized body, unknown extra fields, no internals in error messages, access rules if any, a write with a foreign `Origin`
+   - startup, when the change creates an app or touches its settings: default `HOST`, invalid `PORT`, a database briefly locked by another connection
    - regression: existing features and existing data the change touches
 3. **Choose the level.** Use the lowest level that proves the behaviour and that the project already uses: unit for pure logic, integration for storage, API for request and response contracts. Do not add a framework.
 4. **Match against existing tests.** Search test names and assertions. Mark a case covered only if a test asserts the expected result.
