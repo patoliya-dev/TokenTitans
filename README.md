@@ -19,10 +19,17 @@ Optional settings are listed in `.env.example`.
 5. **Tester** independently verifies every acceptance criterion and adds missing tests, then **reviewer** checks the result. Defects go back to the developer, for at most 3 rounds.
 6. You get a final report. Only after you authorise it is the spec archived, the code committed and a summary added to Jira.
 
-## App
-[Todo API](projects/todo-api/README.md) - todos with categories and subtasks. It has no login, so run it on trusted networks only.
-- Install and start on port 8080: `npm start --prefix projects/todo-api`
-- Install and test: `npm test --prefix projects/todo-api`
+## Start and test
+Run these from the repo root. Run `nvm use` first (Node.js 22.20.0 or newer).
+
+| Project | Start | Open | Run the tests |
+|---|---|---|---|
+| [Todo API](projects/todo-api/README.md) | `npm start --prefix projects/todo-api` | http://localhost:8080/todos | `npm test --prefix projects/todo-api` |
+| [TokenTitans UI](ui/README.md) | `npm start --prefix ui` | http://localhost:4400 | `npm test --prefix ui` |
+
+- **Todo API**: todos with categories and subtasks. Both commands install the dependencies first. It has no login, so run it on trusted networks only.
+- **TokenTitans UI**: runs `/build-ticket` from a web page. Run `npm install --prefix ui` once before the first start or test. To run tickets, finish the setup above first.
+- Press `Ctrl+C` to stop a running project.
 
 ## Claude models
 - Claude Opus 5.6 (workspace setup). Agents run on Sonnet at medium effort by default.
