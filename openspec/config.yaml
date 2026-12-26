@@ -1,0 +1,18 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Application code lives in projects/<app-name>/. Stack, structure and commands
+  are defined in .claude/skills/coding-standards/SKILL.md.
+  Ticket error messages, status codes and field names are an exact contract.
+
+rules:
+  proposal:
+    - Keep it under 300 words and state what is out of scope
+  specs:
+    - Cover every acceptance criterion with at least one scenario naming it, e.g. (AC1)
+    - Quote exact error messages and status codes
+  design:
+    - Keep it under 400 words and record every assumption made
+  tasks:
+    - At most 12 tasks, including tests for every acceptance criterion
