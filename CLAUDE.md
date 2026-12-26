@@ -3,7 +3,7 @@
 `/build-ticket <KEY>` turns a Jira ticket into tested, committed code.
 
 ## Repo map
-- `.claude/skills/build-ticket/` - the workflow; `coding-standards/` - stack, structure, commands
+- `.claude/skills/build-ticket/` - the workflow; `analyse-ticket/` - analysis only, from a key or pasted details; `coding-standards/` - stack, structure, commands; `test-analysis/`, `test-execution/`, `bug-report/` - used by the tester
 - `.claude/agents/` - analyst, developer, tester, reviewer
 - `openspec/specs/` - current behaviour; `openspec/changes/` - one folder per ticket
 - `projects/<app-name>/` - application code

@@ -12,12 +12,12 @@ An AI development workspace: `/build-ticket <KEY>` turns a Jira ticket into test
 Optional settings are listed in `.env.example`.
 
 ## How it works
-1. **Analyst** reads the ticket. If it is unclear, the questions go to Jira and the work stops.
+1. **Analyst** reads the ticket. If it is unclear, you get the questions and the work stops. They are posted to Jira only if you agree.
 2. **Analyst** writes the OpenSpec proposal, specs, design and tasks.
 3. An engineer approves the spec. No code is written before this.
-4. **Developer** builds it on a branch named after the ticket.
-5. **Tester** tests every acceptance criterion, and **reviewer** checks the result. Failures go back to the developer.
-6. The spec is archived, the code is committed, and a summary with the commit ID is added to Jira.
+4. **Developer** builds it, with tests, on a branch named after the ticket.
+5. **Tester** independently verifies every acceptance criterion and adds missing tests, then **reviewer** checks the result. Defects go back to the developer, for at most 3 rounds.
+6. You get a final report. Only after you authorise it is the spec archived, the code committed and a summary added to Jira.
 
 ## App
 Not built yet. The first ticket creates it in `projects/` and adds its start and test commands here.
@@ -28,7 +28,7 @@ Not built yet. The first ticket creates it in `projects/` and adds its start and
 ## Skills
 | Skill | Source |
 |---|---|
-| `build-ticket`, `coding-standards` | Written for this repo by Claude |
+| `build-ticket`, `analyse-ticket`, `coding-standards`, `test-analysis`, `test-execution`, `bug-report` | Written for this repo by Claude |
 | `openspec`, `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`, `openspec-explore`, `openspec-sync-specs`, `openspec-update-change` | Installed by OpenSpec 2.4.2 |
 
 ## Manual edits
