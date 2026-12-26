@@ -34,6 +34,32 @@ test('a stopped run resets when its files were removed by hand', async t => {
   assert.equal(fs.existsSync(path.join(dataDir, 'KAN-1.json')), false);
 });
 
+test('a finished run resets only when its work is gone from Git', async t => {
+  const { engine, root, dataDir, git } = setup(t, idle);
+  const sha = () => execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  const archive = path.join(root, 'openspec/changes/archive/2026-01-01-kan-1-x');
+  const done = commit => { engine.start('KAN-1'); engine.stop('KAN-1'); Object.assign(engine.runs['KAN-1'], { state: 'done', change: 'kan-1-x', result: { commit: commit && { id: commit } } }); };
+  const kept = async why => { await engine.syncWithFiles(); assert.ok(engine.runs['KAN-1'], why); };
+  const gone = async why => { await engine.syncWithFiles(); assert.equal(engine.runs['KAN-1'], undefined, why); assert.equal(fs.existsSync(path.join(dataDir, 'KAN-1.json')), false); };
+  const build = () => { git('switch', '-qc', 'KAN-1'); fs.mkdirSync(archive, { recursive: true }); fs.writeFileSync(path.join(archive, 'proposal.md'), 'x'); git('add', 'openspec'); git('commit', '-qm', 'KAN-1: Hello'); return sha(); };
+
+  let id = build(); done(id);
+  await kept('the spec is archived here');
+  git('switch', '-q', 'develop');
+  await kept('the work is on its own branch, not merged yet');
+  git('branch', '-D', 'KAN-1'); fs.mkdirSync(archive, { recursive: true }); // Git leaves empty folders behind
+  await gone('the branch was deleted without merging');
+
+  id = build(); done(id);
+  git('switch', '-q', 'develop'); git('merge', '-q', '--squash', 'KAN-1'); git('commit', '-qm', 'KAN-1: Hello (#1)'); git('branch', '-D', 'KAN-1');
+  await kept('squash merged');
+  git('revert', '--no-edit', 'HEAD');
+  await gone('the merge was reverted');
+
+  done(null);
+  await gone('finished without saving, and nothing is left');
+});
+
 test('reset deletes a draft only when asked, and never files that are in Git', async t => {
   const { engine, dir, draft, stopped, git } = setup(t, idle);
   draft(); engine.start('KAN-1');

@@ -38,6 +38,21 @@ export async function leftovers(root, key) {
   return { folders, files, inGit: !tracked.ok || !!tracked.out, branch: branch.ok };
 }
 
+/** Whether a finished ticket's work is still in the repository: on any branch, also after a squash merge, and not reverted. */
+export async function stillSaved(root, key, commit) {
+  const archive = path.join(root, 'openspec/changes/archive'), name = new RegExp(`^(\\d{4}-\\d\\d-\\d\\d-)?${key.toLowerCase()}-`);
+  if (fs.existsSync(archive) && fs.readdirSync(archive, { withFileTypes: true }).some(d => d.isDirectory() && name.test(d.name)
+    && fs.readdirSync(path.join(archive, d.name), { recursive: true, withFileTypes: true }).some(f => !f.isDirectory()))) return true;
+  const log = await exec(root, 'git', ['log', '--branches', '--remotes', 'HEAD', '--format=%H%x09%s']);
+  if (!log.ok) return true; // unknown, so keep the run
+  const found = log.out.split('\n').map(l => l.split('\t')).filter(([id, subject]) => (commit && id.startsWith(commit)) || subject?.startsWith(`${key}:`)).map(([id]) => id);
+  for (const id of found) {
+    const undone = await exec(root, 'git', ['log', '--branches', '--remotes', 'HEAD', '--format=%H', '-1', '--fixed-strings', `--grep=This reverts commit ${id}`]);
+    if (!undone.ok || !undone.out) return true;
+  }
+  return false;
+}
+
 export function readTasks(root, name) {
   try {
     return [...fs.readFileSync(path.join(changeDir(root, name), 'tasks.md'), 'utf8').matchAll(/^\s*- \[([ xX])\] (.+)$/gm)]
