@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createSdkMcpServer, tool, query as sdkQuery } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { decide } from './guard.js';
-import { changeDir, exec, leftovers, readChange, readTasks, specHash } from './spec.js';
+import { changeDir, exec, leftovers, readChange, readTasks, specHash, stillSaved } from './spec.js';
 import { Models } from './models.js';
 import { UsageMeter, empty } from './usage.js';
 
@@ -130,12 +130,13 @@ export class Engine extends EventEmitter {
   }
   #forget(key) { delete this.runs[key]; fs.rmSync(path.join(this.dataDir, `${key}.json`), { force: true }); this.emit('change'); }
 
-  /** A stopped run whose spec files and branch were removed by hand goes back to "Not started". */
+  /** A stopped or finished run whose work was removed by hand goes back to "Not started". */
   async syncWithFiles() {
-    for (const run of Object.values(this.runs).filter(r => r.state === 'stopped')) {
-      const left = await leftovers(this.root, run.key);
+    for (const run of Object.values(this.runs).filter(r => ['stopped', 'done'].includes(r.state))) {
+      const { state } = run, left = await leftovers(this.root, run.key);
       if (left.files.length || left.branch) { run.hadFiles = true; continue; }
-      if ((run.hadFiles || run.change) && this.runs[run.key] === run && run.state === 'stopped') this.#forget(run.key);
+      if (state === 'done' && await stillSaved(this.root, run.key, run.result?.commit?.id)) continue;
+      if ((run.hadFiles || run.change) && this.runs[run.key] === run && run.state === state) this.#forget(run.key);
     }
   }
 
@@ -351,7 +352,7 @@ export class Engine extends EventEmitter {
       if (verdict.deny) return out('deny', verdict.deny);
       if (i.tool_name === 'mcp__jira__addCommentToJiraIssue') live.pendingComment = i.tool_use_id;
       if (NAME[i.tool_input?.subagent_type]) {
-        const { model: _, ...updatedInput } = i.tool_input, chosen = this.models.chosen[i.tool_input.subagent_type];
+        const updatedInput = i.tool_input, chosen = this.models.chosen[i.tool_input.subagent_type];
         return out('allow', 'Allowed by the workflow rules', { updatedInput: chosen ? { ...updatedInput, model: chosen } : updatedInput });
       }
       return verdict === 'allow' ? out('allow', 'Allowed by the workflow rules') : {};
