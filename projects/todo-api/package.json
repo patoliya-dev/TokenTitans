@@ -1,0 +1,19 @@
+{
+  "name": "todo-api",
+  "version": "1.0.0",
+  "description": "Todo API with categories and subtasks",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "prestart": "npm install --no-audit --no-fund",
+    "start": "node src/server.js",
+    "pretest": "npm install --no-audit --no-fund",
+    "test": "node --test --test-timeout=30000 --test-force-exit \"test/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
